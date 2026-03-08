@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>С 8 марта — именные открытки + смешной сюрприз</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600&family=Pacifico&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #f9c9d6 0%, #ffdbdb 50%, #ffe0f0 100%);
+            font-family: 'Montserrat', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Падающие цветы (фон) */
+        .flowers-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .falling-flower {
+            position: absolute;
+            font-size: 24px;
+            user-select: none;
+            opacity: 0.7;
+            animation: fall linear infinite;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 0.8; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0.3; }
+        }
+
+        /* Верхняя панель с именем */
+        .name-panel {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.7);
+            border-radius: 60px;
+            padding: 15px 25px;
+            margin-bottom: 25px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            z-index: 30;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .name-input {
+            flex: 1 1 200px;
+            padding: 12px 20px;
+            border: 2px solid #ffa5c3;
+            border-radius: 40px;
+            font-size: 1.1rem;
+            font-family: 'Montserrat', sans-serif;
+            background: rgba(255, 255, 255, 0.8);
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .name-input:focus {
+            border-color: #b34167;
+            box-shadow: 0 0 0 3px rgba(255, 105, 180, 0.3);
+        }
+
+        .apply-btn {
+            background: #ffa5c3;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+            border: 2px solid white;
+            box-shadow: 0 5px 15px rgba(255, 105, 180, 0.4);
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .apply-btn:hover {
+            background: #ff8cb0;
+            transform: scale(1.02);
+        }
+
+        /* Контейнер для 3D-эффекта */
+        .card-container {
+            perspective: 1500px;
+            width: 100%;
+            max-width: 750px;
+            z-index: 20;
+            cursor: pointer;
+            margin-bottom: 30px;
+        }
+
+        /* Карточка-перевёртыш */
+        .card {
+            position: relative;
+            width: 100%;
+            display: grid;
+            grid-template-areas: "same";
+            transition: transform 0.8s ease-in-out;
+            transform-style: preserve-3d;
+            border-radius: 50px;
+            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.2), 0 10px 25px rgba(255, 105, 180, 0.4);
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        /* Общий стиль для обеих сторон */
+        .card-front,
+        .card-back {
+            grid-area: same;
+            backface-visibility: hidden;
+            border-radius: 50px;
+            padding: 40px 30px;
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.7);
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-front {
+            transform: rotateY(0deg);
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+            background: rgba(255, 240, 245, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        /* Лицевая сторона */
+        h1 {
+            font-family: 'Pacifico', cursive;
+            font-size: 4rem;
+            color: #b34167;
+            text-shadow: 3px 3px 0 #ffc1cc, 6px 6px 10px rgba(255, 200, 220, 0.7);
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 1.8rem;
+            font-weight: 400;
+            color: #9f4d6b;
+            margin-bottom: 20px;
+            border-bottom: 3px dashed #ffa5c3;
+            padding-bottom: 15px;
+            display: inline-block;
+        }
+
+        .greeting {
+            font-size: 1.3rem;
+            line-height: 1.8;
+            color: #4d2e3b;
+            background: rgba(255, 240, 245, 0.6);
+            border-radius: 60px;
+            padding: 25px 20px;
+            margin: 25px 0;
+            box-shadow: inset 0 2px 10px rgba(255, 255, 255, 0.8), 0 8px 15px rgba(255, 140, 180, 0.2);
+            border: 2px solid white;
+        }
+
+        .greeting p {
+            margin-bottom: 15px;
+        }
+
+        .greeting p:last-child {
+            margin-bottom: 0;
+        }
+
+        .signature {
+            font-family: 'Pacifico', cursive;
+            font-size: 2rem;
+            color: #b34167;
+            margin-top: 15px;
+            text-align: right;
+            padding-right: 20px;
+            opacity: 0.9;
+            width: 100%;
+        }
+
+        .flowers-inline {
+            margin: 25px 0 15px;
+            font-size: 3rem;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .flowers-inline span {
+            display: inline-block;
+            animation: wave 3s infinite ease-in-out;
+            transform-origin: bottom center;
+            filter: drop-shadow(2px 4px 6px rgba(255, 100, 150, 0.4));
+        }
+
+        .flowers-inline span:nth-child(2) { animation-delay: 0.2s; }
+        .flowers-inline span:nth-child(3) { animation-delay: 0.5s; }
+        .flowers-inline span:nth-child(4) { animation-delay: 0.1s; }
+        .flowers-inline span:nth-child(5) { animation-delay: 0.7s; }
+        .flowers-inline span:nth-child(6) { animation-delay: 0.3s; }
+
+        @keyframes wave {
+            0%, 100% { transform: rotate(0deg) translateY(0); }
+            25% { transform: rotate(5deg) translateY(-5px); }
+            75% { transform: rotate(-5deg) translateY(3px); }
+        }
+
+        /* Обратная сторона */
+        .card-back h2 {
+            font-family: 'Pacifico', cursive;
+            font-size: 3.5rem;
+            color: #b34167;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 0 #ffe0f0;
+        }
+
+        .back-message {
+            font-size: 1.6rem;
+            color: #882d52;
+            text-align: center;
+            margin: 20px 0;
+            line-height: 1.6;
+            font-weight: 400;
+            background: rgba(255, 255, 255, 0.3);
+            padding: 20px;
+            border-radius: 40px;
+        }
+
+        .flower-gif {
+            width: 100%;
+            max-width: 300px;
+            height: auto;
+            border-radius: 30px;
+            box-shadow: 0 15px 25px rgba(200, 80, 120, 0.4);
+            margin: 15px 0;
+            border: 4px solid white;
+            object-fit: cover;
+            aspect-ratio: 1/1;
+        }
+
+        .back-footer {
+            font-size: 1.2rem;
+            color: #ac5370;
+            margin-top: 25px;
+            font-style: italic;
+        }
+
+        /* Кнопки навигации */
+        .nav-buttons {
+            display: flex;
+            gap: 20px;
+            z-index: 30;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(8px);
+            border: 2px solid white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #b34167;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 105, 180, 0.3);
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.9);
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(255, 105, 180, 0.5);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .page-indicator {
+            font-size: 1.2rem;
+            color: #882d52;
+            margin: 10px 0 5px;
+            background: rgba(255,255,240,0.4);
+            padding: 8px 20px;
+            border-radius: 40px;
+            backdrop-filter: blur(4px);
+        }
+
+        /* Блок со смешной картинкой (появляется на последней открытке) */
+        .funny-block {
+            margin-top: 40px;
+            margin-bottom: 20px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(10px);
+            border: 2px solid white;
+            border-radius: 50px;
+            padding: 25px 20px;
+            max-width: 600px;
+            width: 100%;
+            z-index: 30;
+        }
+
+        .funny-block h3 {
+            font-family: 'Pacifico', cursive;
+            font-size: 2.5rem;
+            color: #b34167;
+            margin-bottom: 15px;
+        }
+
+        .funny-gif {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 30px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            border: 4px solid white;
+        }
+
+        .funny-block p {
+            font-size: 1.3rem;
+            color: #882d52;
+            margin-top: 15px;
+        }
+
+        /* Адаптация для мобильных */
+        @media (max-width: 600px) {
+            h1 { font-size: 3rem; }
+            .subtitle { font-size: 1.3rem; }
+            .greeting { font-size: 1rem; padding: 20px; }
+            .signature { font-size: 1.5rem; }
+            .flowers-inline { font-size: 2.2rem; gap: 8px; }
+            .card-front, .card-back { padding: 30px 15px; }
+            .card-back h2 { font-size: 2.5rem; }
+            .back-message { font-size: 1.2rem; }
+            .flower-gif { max-width: 220px; }
+            .nav-btn { padding: 12px 20px; font-size: 1rem; }
+            .name-panel { flex-direction: column; align-items: stretch; }
+            .apply-btn { width: 100%; }
+            .funny-block h3 { font-size: 2rem; }
+            .funny-block p { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Падающие цветы -->
+    <div class="flowers-background" id="flowerBackground"></div>
+
+    <!-- Панель персонализации -->
+    <div class="name-panel">
+        <input type="text" class="name-input" id="nameInput" placeholder="Введите ваше имя" value="дорогие женщины">
+        <button class="apply-btn" id="applyNameBtn">Персонализировать</button>
+    </div>
+
+    <!-- Индикатор страницы -->
+    <div class="page-indicator" id="pageIndicator">Открытка 1 из 3</div>
+
+    <!-- Контейнер с открыткой (кликабельный) -->
+    <div class="card-container" id="cardContainer">
+        <div class="card" id="card">
+            <!-- Лицевая сторона (заполняется через JS) -->
+            <div class="card-front" id="cardFront"></div>
+            <!-- Обратная сторона -->
+            <div class="card-back" id="cardBack"></div>
+        </div>
+    </div>
+
+    <!-- Кнопки навигации -->
+    <div class="nav-buttons">
+        <button class="nav-btn" id="prevBtn" disabled>← Предыдущая</button>
+        <button class="nav-btn" id="nextBtn">Следующая →</button>
+    </div>
+
+    <!-- Блок со смешной картинкой (появляется только на последней открытке) -->
+    <div class="funny-block" id="funnyBlock" style="display: none;">
+        <h3>😄 А теперь немного юмора!</h3>
+        <img class="funny-gif" src="https://media1.tenor.com/m/0jY4QZ7Q7xIAAAAC/funny-flowers.gif" alt="Смешные цветы" loading="lazy">
+        <p>С 8 марта! Пусть настроение будет весёлым, как этот цветок! 🌸</p>
+    </div>
+
+    <script>
+        (function() {
+            // Массив данных открыток с плейсхолдером {name} и GIF на обратной стороне
+            const cardsData = [
+                {
+                    front: {
+                        title: "С 8 марта!",
+                        subtitle: "🌷 С праздником весны 🌷",
+                        greeting: "<p>Милая, дорогая, прекрасная {name}!</p><p>Пусть этот день подарит тебе море цветов, улыбок и тепла. Желаю, чтобы в душе всегда цвела весна, сбывались самые заветные мечты, а каждый день был наполнен любовью и радостью.</p><p>Будь счастлива и любима! 💖</p>",
+                        signature: "С любовью, ваш поздравлятор"
+                    },
+                    back: {
+                        title: "Секретик 💌",
+                        message: "Пусть каждый день цветёт улыбками,<br> а сердце согревает любовью, {name}!",
+                        imageUrl: "https://media1.tenor.com/m/3kG1dJ0rNioAAAAd/flowers-tulips.gif",  // GIF тюльпаны
+                        imageAlt: "Анимированные тюльпаны",
+                        footer: "🌷 Твой маленький сюрприз, {name} 🌷"
+                    }
+                },
+                {
+                    front: {
+                        title: "С 8 Марта!",
+                        subtitle: "🌸 С днём весны и красоты 🌸",
+                        greeting: "<p>Очаровательная наша дама, {name}!</p><p>Пусть в твоей жизни всегда будет место чуду, а каждый день приносит только приятные сюрпризы. Сияй, вдохновляй и будь любима!</p><p>С праздником! 💐</p>",
+                        signature: "С восхищением, ваш тайный поклонник"
+                    },
+                    back: {
+                        title: "Для тебя 💝",
+                        message: "Ты прекрасна, как этот букет, {name}!<br>С 8 марта!",
+                        imageUrl: "https://media1.tenor.com/m/E_RIDRg10CMAAAAC/flowers-rose.gif",  // GIF розы
+                        imageAlt: "Анимированные розы",
+                        footer: "🌹 С любовью, {name} 🌹"
+                    }
+                },
+                {
+                    front: {
+                        title: "Поздравляю!",
+                        subtitle: "💐 С международным женским днём 💐",
+                        greeting: "<p>Самая красивая, самая нежная, самая мудрая, {name}!</p><p>Желаю тебе весеннего настроения, ярких эмоций и исполнения желаний. Пусть каждый день будет наполнен уютом, радостью и цветами.</p><p>Оставайся такой же удивительной! ✨</p>",
+                        signature: "Ваши друзья"
+                    },
+                    back: {
+                        title: "Весенний сюрприз 🌼",
+                        message: "Счастья, здоровья и огромной любви, {name}!",
+                        imageUrl: "https://media1.tenor.com/m/Qi_bmN-qn7MAAAAC/spring-flowers.gif",  // GIF весенние цветы
+                        imageAlt: "Анимированные весенние цветы",
+                        footer: "🌷 С наилучшими пожеланиями, {name} 🌷"
+                    }
+                }
+            ];
+
+            let currentIndex = 0; // 0-based
+            let userName = "женщина"; // значение по умолчанию
+
+            const card = document.getElementById('card');
+            const frontDiv = document.getElementById('cardFront');
+            const backDiv = document.getElementById('cardBack');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const pageIndicator = document.getElementById('pageIndicator');
+            const nameInput = document.getElementById('nameInput');
+            const applyBtn = document.getElementById('applyNameBtn');
+            const funnyBlock = document.getElementById('funnyBlock');
+
+            // Функция для замены плейсхолдера {name} на userName
+            function replaceName(text) {
+                return text.replace(/\{name\}/g, userName);
+            }
+
+            // Функция обновления содержимого открытки
+            function updateCard(index) {
+                const data = cardsData[index];
+                
+                // Лицевая сторона с заменой имени
+                frontDiv.innerHTML = `
+                    <h1>${data.front.title}</h1>
+                    <div class="subtitle">${data.front.subtitle}</div>
+                    <div class="flowers-inline">
+                        <span>🌸</span><span>🌼</span><span>🌹</span><span>🌺</span><span>🌷</span><span>💐</span>
+                    </div>
+                    <div class="greeting">${replaceName(data.front.greeting)}</div>
+                    <div class="signature">${replaceName(data.front.signature)}</div>
+                    <div class="flowers-inline" style="margin-top: 10px;">
+                        <span>🌸</span><span>🌼</span><span>🌷</span>
+                    </div>
+                `;
+
+                // Обратная сторона с заменой имени и GIF
+                backDiv.innerHTML = `
+                    <h2>${data.back.title}</h2>
+                    <img class="flower-gif" src="${data.back.imageUrl}" alt="${data.back.imageAlt}" loading="lazy">
+                    <div class="back-message">${replaceName(data.back.message)}</div>
+                    <div class="back-footer">${replaceName(data.back.footer)}</div>
+                    <div style="margin-top: 20px; font-size: 1rem; color: #b5496b;">Нажми ещё раз, чтобы вернуться</div>
+                `;
+
+                // Сбрасываем переворот на лицевую сторону
+                card.classList.remove('flipped');
+
+                // Обновляем индикатор
+                pageIndicator.textContent = `Открытка ${index + 1} из ${cardsData.length}`;
+
+                // Обновляем состояние кнопок
+                prevBtn.disabled = (index === 0);
+                nextBtn.disabled = (index === cardsData.length - 1);
+
+                // Показываем смешной блок только на последней открытке
+                if (index === cardsData.length - 1) {
+                    funnyBlock.style.display = 'block';
+                } else {
+                    funnyBlock.style.display = 'none';
+                }
+            }
+
+            // Обработчики кнопок навигации
+            prevBtn.addEventListener('click', () => {
+                if (currentIndex > 0) {
+                    currentIndex--;
+                    updateCard(currentIndex);
+                }
+            });
+
+            nextBtn.addEventListener('click', () => {
+                if (currentIndex < cardsData.length - 1) {
+                    currentIndex++;
+                    updateCard(currentIndex);
+                }
+            });
+
+            // Клик по карточке — переворот
+            card.addEventListener('click', () => {
+                card.classList.toggle('flipped');
+            });
+
+            // Применение имени
+            applyBtn.addEventListener('click', () => {
+                const newName = nameInput.value.trim();
+                if (newName !== '') {
+                    userName = newName;
+                } else {
+                    userName = "дорогие женщины"; // значение по умолчанию при пустом вводе
+                    nameInput.value = userName; // показываем в поле
+                }
+                updateCard(currentIndex); // перерисовываем текущую открытку
+            });
+
+            // Падающие цветы на фоне
+            const flowers = ['🌸', '🌼', '🌹', '🌺', '🌷', '💐', '🌻', '🌞', '🌸', '🌼'];
+            const container = document.getElementById('flowerBackground');
+            const numberOfFlowers = 35;
+
+            for (let i = 0; i < numberOfFlowers; i++) {
+                const flower = document.createElement('div');
+                flower.classList.add('falling-flower');
+                const randomIndex = Math.floor(Math.random() * flowers.length);
+                flower.textContent = flowers[randomIndex];
+                const left = Math.random() * 100;
+                const size = 16 + Math.random() * 30;
+                const duration = 5 + Math.random() * 12;
+                const delay = Math.random() * 10;
+                const rotation = Math.random() * 30;
+                flower.style.left = left + '%';
+                flower.style.fontSize = size + 'px';
+                flower.style.animationDuration = duration + 's';
+                flower.style.animationDelay = delay + 's';
+                flower.style.transform = `rotate(${rotation}deg)`;
+                container.appendChild(flower);
+            }
+
+            // Инициализация первой открытки
+            updateCard(0);
+        })();
+    </script>Ы
+</body>
+</html>
